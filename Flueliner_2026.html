@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flueliner 2026</title>
+<style>
+  :root {
+    --bg: #f4f6f4;
+    --surface: #ffffff;
+    --border: #d6ddd6;
+    --border-light: #e8ede8;
+    --header-bg: #1e3a2a;
+    --header-text: #ffffff;
+    --tab-active: #2d5a3d;
+    --tab-hover: #3a7050;
+    --accent: #2d5a3d;
+    --accent-light: #e6f0ea;
+    --text: #1a2a1e;
+    --text-muted: #5a6e5f;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --success: #2d5a3d;
+    --row-hover: #f0f5f1;
+    --input-border: #b0c4b8;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo span { color: #8dc99a; }
+  .subtitle { font-size: 12px; color: #8dc99a; margin-top: 1px; }
+
+  .header-right { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--font);
+    font-weight: 500;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: #4a9060;
+    color: white;
+  }
+  .btn-primary:hover { background: #3a7050; }
+
+  .btn-outline {
+    background: transparent;
+    color: #8dc99a;
+    border: 1px solid rgba(141,201,154,0.4);
+  }
+  .btn-outline:hover { background: rgba(141,201,154,0.1); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: none;
+    padding: 4px 8px;
+    font-size: 18px;
+    border-radius: 4px;
+  }
+  .btn-danger:hover { background: var(--danger-light); }
+
+  .btn-add {
+    background: var(--accent);
+    color: white;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn-add:hover { background: #3a7050; }
+
+  .tabs-wrapper {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 12px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-family: var(--font);
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--tab-active); background: var(--accent-light); }
+  .tab.active {
+    color: var(--tab-active);
+    border-bottom: 2px solid var(--tab-active);
+    font-weight: 600;
+  }
+
+  .count-badge {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 10px;
+    font-size: 11px;
+    padding: 1px 7px;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .tab.active .count-badge { background: var(--accent); color: white; }
+
+  .main {
+    padding: 24px 28px;
+    max-width: 1300px;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .table-container {
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  thead tr {
+    background: #f8faf8;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: var(--row-hover); }
+
+  .col-navn { width: 18%; }
+  .col-klasse { width: 9%; }
+  .col-lengde { width: 10%; }
+  .col-gram { width: 8%; }
+  .col-grain { width: 8%; }
+  .col-densitet { width: 15%; }
+  .col-farge { width: 17%; }
+  .col-actions { width: 5%; text-align: center; }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  .color-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .rod-section {
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+
+  .rod-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    background: #f0f5f1;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rod-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .rod-section-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .rod-row {
+    display: grid;
+    grid-template-columns: 1fr 120px 150px 44px;
+    align-items: center;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .rod-row:last-child { border-bottom: none; }
+  .rod-row:hover { background: var(--row-hover); }
+
+  .rod-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+
+  .rod-empty {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .btn-add-rod {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-add-rod:hover { background: var(--accent-light); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 28px 32px;
+    width: 560px;
+    max-width: 95vw;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-title .icon { font-size: 22px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-input {
+    padding: 9px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: var(--font);
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+    background: var(--surface);
+  }
+  .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(45,90,61,0.12); }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn-cancel {
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-cancel:hover { background: var(--border-light); }
+
+  .btn-save {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 9px 24px;
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-save:hover { background: #3a7050; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 300;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-chip strong { color: var(--text); font-size: 15px; }
+
+  @media (max-width: 700px) {
+    .main { padding: 16px; }
+    header { padding: 12px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .modal { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div>
+      <div class="logo">Flue<span>liner</span></div>
+      <div class="subtitle">2026 — Jaran Bøen</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline" onclick="exportCSV()">⬇ Eksporter CSV</button>
+    <button class="btn btn-primary" onclick="openAddModal()">＋ Legg til liner</button>
+  </div>
+</header>
+
+<div class="tabs-wrapper" id="tabsWrapper"></div>
+
+<div class="main" id="mainContent"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">
+      <span class="icon">🎣</span>
+      <span id="modalTitle">Legg til ny liner</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Navn</label>
+        <input class="form-input" id="f-navn" placeholder="f.eks. Salar Catch" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Klasse</label>
+        <input class="form-input" id="f-klasse" placeholder="f.eks. #8/9" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Lengde (mtr)</label>
+        <input class="form-input" id="f-lengde" type="number" step="0.1" placeholder="f.eks. 10.5" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Gram</label>
+        <input class="form-input" id="f-gram" type="number" step="0.1" placeholder="f.eks. 36" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Grain</label>
+        <input class="form-input" id="f-grain" placeholder="f.eks. 556" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Densitet</label>
+        <input class="form-input" id="f-densitet" placeholder="f.eks. F/S3" autocomplete="off">
+      </div>
+      <div class="form-group full">
+        <label>Farge</label>
+        <input class="form-input" id="f-farge" placeholder="f.eks. Lys Grønn/Mørk Grønn" autocomplete="off" oninput="updateColorPreview()">
+        <div id="color-preview" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;min-height:24px"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Avbryt</button>
+      <button class="btn-save" onclick="saveRow()">Lagre</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rodModalOverlay">
+  <div class="modal" style="width:420px">
+    <div class="modal-title">
+      <span class="icon">🎿</span>
+      <span>Legg til anbefalt stang</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Navn</label>
+        <input class="form-input" id="r-navn" placeholder="f.eks. Sage X 14ft" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Lengde</label>
+        <input class="form-input" id="r-lengde" placeholder="f.eks. 14 fot" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Anbefalt vekt</label>
+        <input class="form-input" id="r-vekt" placeholder="f.eks. 33-36g" autocomplete="off">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRodModal()">Avbryt</button>
+      <button class="btn-save" onclick="saveRod()">Lagre</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'flueliner2026';
+
+const defaultData = {
+  "#7-8": [
+    {id:1, navn:"Salar Convert", klasse:"#7/8", lengde:6, gram:26, grain:401, densitet:"S3/S4", farge:"Lys grønn/Grå"},
+    {id:2, navn:"Salar Catch", klasse:"#7/8", lengde:10, gram:32, grain:494, densitet:"F/S3", farge:"Hvit/Grå"},
+    {id:3, navn:"Headway Strategic", klasse:"#7/8", lengde:6.4, gram:27, grain:420, densitet:"F", farge:"Gul"},
+    {id:4, navn:"Headway Strategic", klasse:"#7/8", lengde:6.4, gram:27, grain:420, densitet:"Int", farge:"Lys Grønn"},
+    {id:5, navn:"Headway Strategic", klasse:"#7/8", lengde:6.4, gram:27, grain:420, densitet:"Int/S3", farge:"Lys Grønn/Mørk Grønn"}
+  ],
+  "#8-9": [
+    {id:6, navn:"Salar Catch", klasse:"#8/9", lengde:10.5, gram:36, grain:556, densitet:"F/S3", farge:"Hvit/Grå"},
+    {id:7, navn:"Salar Catch", klasse:"#8/9", lengde:10.5, gram:36, grain:556, densitet:"Int/S4", farge:"Opac/Lys Grønn"},
+    {id:8, navn:"Salar Catch", klasse:"#8/9", lengde:10.5, gram:36, grain:556, densitet:"S2/S5", farge:"Lys grå/Grønn"},
+    {id:9, navn:"Salar Catch", klasse:"#8/9", lengde:10.5, gram:36, grain:556, densitet:"S3/S6", farge:"Grå/Brun"},
+    {id:10, navn:"Salar Catch", klasse:"#8/9", lengde:10.5, gram:36, grain:556, densitet:"S4/S7", farge:"Lys Grønn/Mørk Brun"},
+    {id:11, navn:"Salar Catch", klasse:"#8/9", lengde:10.5, gram:36, grain:556, densitet:"S5/S8", farge:"Grønn/Svart"},
+    {id:12, navn:"Headway", klasse:"#8/9", lengde:7.9, gram:31, grain:480, densitet:"F", farge:"Gul"},
+    {id:13, navn:"Headway", klasse:"#8/9", lengde:7.9, gram:31, grain:480, densitet:"Int", farge:"Lys Grønn"},
+    {id:14, navn:"Headway Strategic", klasse:"#8/9", lengde:6.6, gram:31, grain:480, densitet:"F/S2", farge:"Gul/Lys Grønn"},
+    {id:15, navn:"Headway Strategic", klasse:"#8/9", lengde:6.6, gram:31, grain:480, densitet:"Int/S3", farge:"Lys Grønn/Mørk Grønn"},
+    {id:16, navn:"Headway Strategic", klasse:"#8/9", lengde:6.6, gram:31, grain:480, densitet:"S3/S5", farge:"Brun/Sort"}
+  ],
+  "#9-10": [
+    {id:17, navn:"Salar Catch", klasse:"#9/10", lengde:11, gram:40, grain:617, densitet:"F/Int", farge:"Hvit/Opac"},
+    {id:18, navn:"Salar Catch", klasse:"#9/10", lengde:11, gram:40, grain:617, densitet:"Int/S4", farge:"Opac/Lys Grønn"},
+    {id:19, navn:"Salar Catch", klasse:"#9/10", lengde:11, gram:40, grain:617, densitet:"S3/S6", farge:"Grå/Brun"},
+    {id:20, navn:"Salar Convert", klasse:"#9-10", lengde:7, gram:33, grain:463, densitet:"S3/S4", farge:"Grå/Lys grønn"},
+    {id:21, navn:"Headway", klasse:"#9/10", lengde:8.2, gram:35, grain:540, densitet:"Flyt", farge:"Gul"},
+    {id:22, navn:"Headway Strategic", klasse:"#9/10", lengde:7, gram:35, grain:540, densitet:"F/S2", farge:"Gul/Grønn"},
+    {id:23, navn:"Headway Strategic", klasse:"#9/10", lengde:7, gram:35, grain:540, densitet:"Int", farge:"Lys Grønn"},
+    {id:24, navn:"Headway Strategic", klasse:"#9/10", lengde:7, gram:35, grain:540, densitet:"Int/S3", farge:"Lys Grønn/Mørk Grønn"},
+    {id:25, navn:"Headway", klasse:"#9/10", lengde:8.2, gram:35, grain:540, densitet:"S3", farge:"Mørk Grønn"},
+    {id:26, navn:"Headway Strategic", klasse:"#9/10", lengde:7, gram:35, grain:540, densitet:"S3/S5", farge:"Brun/Sort"}
+  ],
+  "#10-11": [
+    {id:27, navn:"Headway Strategic", klasse:"#10/11", lengde:7.3, gram:39, grain:600, densitet:"F", farge:"Gul"},
+    {id:28, navn:"Headway Belly", klasse:"#10/11", lengde:8.5, gram:39, grain:600, densitet:"Int", farge:"Lys Grønn"},
+    {id:29, navn:"Headway Belly", klasse:"#10/11", lengde:8.5, gram:39, grain:600, densitet:"S3", farge:"Mørk Grønn"},
+    {id:30, navn:"Salar Convert", klasse:"#10-11", lengde:7.5, gram:36, grain:556, densitet:"Int/S2", farge:"Opac/Lys grå"},
+    {id:31, navn:"Salar Convert", klasse:"#10-11", lengde:7.5, gram:36, grain:556, densitet:"F/Int", farge:"Gul/Opac"}
+  ],
+  "1hånd": [
+    {id:32, navn:"Headway 1H", klasse:"#7-8", lengde:4.9, gram:16, grain:"", densitet:"Flyt", farge:"Gul"},
+    {id:33, navn:"Headway 1H", klasse:"#7-8", lengde:4.9, gram:16, grain:"", densitet:"Int", farge:"Grønn"},
+    {id:34, navn:"Headway 1H", klasse:"#7-8", lengde:4.9, gram:16, grain:"", densitet:"F/S2", farge:"Gul/Grønn"},
+    {id:35, navn:"Headway 1H", klasse:"#7-9", lengde:4.9, gram:16, grain:"", densitet:"Int/S3", farge:"Grønn/Sort"},
+    {id:36, navn:"Salar", klasse:"#7-8", lengde:8, gram:20, grain:309, densitet:"F/S3", farge:"Hvit/Grå"}
+  ],
+  "Spisser": [
+    {id:37, navn:"Salar Convert", klasse:"#9-10", lengde:4.27, gram:12, grain:"14 fot", densitet:"S5/S6", farge:"Grønn/Brun"},
+    {id:38, navn:"Salar Convert", klasse:"#9-10", lengde:4.27, gram:12, grain:"14 fot", densitet:"S3/S4", farge:"Grå/Lys grønn"},
+    {id:39, navn:"Salar Convert", klasse:"#9-10", lengde:4.27, gram:12, grain:"14 fot", densitet:"Int/S2", farge:"Opac/Lys grå"},
+    {id:40, navn:"Salar Convert", klasse:"#9-10", lengde:4.27, gram:14, grain:"14 fot", densitet:"S12", farge:"Sort"},
+    {id:41, navn:"SA Headway", klasse:"Alle", lengde:3, gram:5, grain:"9 fot", densitet:"Int", farge:"Lys Grønn"},
+    {id:42, navn:"SA Headway", klasse:"Alle", lengde:3, gram:5, grain:"9 fot", densitet:"S3", farge:"Mørk Grønn"},
+    {id:43, navn:"SA Headway", klasse:"Alle", lengde:3, gram:5, grain:"9 fot", densitet:"S5", farge:"Grå"},
+    {id:44, navn:"SA Headway", klasse:"Alle", lengde:3, gram:5, grain:"9 fot", densitet:"S7", farge:"Sort"},
+    {id:45, navn:"SA Headway", klasse:"Alle", lengde:4, gram:7, grain:"12 fot", densitet:"Flyt", farge:"Gul"},
+    {id:46, navn:"SA Headway", klasse:"Alle", lengde:4, gram:7, grain:"12 fot", densitet:"Int", farge:"Lys Grønn"},
+    {id:47, navn:"SA Headway", klasse:"Alle", lengde:4, gram:7, grain:"12 fot", densitet:"S3", farge:"Sort"},
+    {id:48, navn:"SA Headway", klasse:"Alle", lengde:4, gram:7, grain:"12 fot", densitet:"S5", farge:"Grå"},
+    {id:49, navn:"SA Headway", klasse:"Alle", lengde:4, gram:7, grain:"12 fot", densitet:"S7", farge:"Sort"},
+    {id:50, navn:"SA Headway", klasse:"Alle", lengde:4.5, gram:9, grain:"15 fot", densitet:"Int", farge:"Lys Grønn"},
+    {id:51, navn:"SA Headway", klasse:"Alle", lengde:4.5, gram:9, grain:"15 fot", densitet:"S3", farge:"Sort"},
+    {id:52, navn:"SA Headway", klasse:"Alle", lengde:4.5, gram:9, grain:"15 fot", densitet:"S5", farge:"Grå"},
+    {id:53, navn:"SA Headway", klasse:"Alle", lengde:4.5, gram:9, grain:"15 fot", densitet:"S7", farge:"Sort"}
+  ]
+};
+
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
+let activeTab = Object.keys(data)[0];
+let nextId = 100;
+let nextRodId = 200;
+
+const ROD_KEY = STORAGE_KEY + '_rods';
+let rodData = JSON.parse(localStorage.getItem(ROD_KEY) || '{}');
+
+function saveRods() {
+  localStorage.setItem(ROD_KEY, JSON.stringify(rodData));
+}
+
+function getRods(tab) {
+  return rodData[tab] || [];
+}
+
+function resetData() {
+  if (!confirm('Tilbakestill alle data til original fra Excel-filen? Alle egne endringer slettes.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  data = JSON.parse(JSON.stringify(defaultData));
+  save();
+  renderTabs();
+  renderMain();
+  showToast('↺ Data tilbakestilt');
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function totalCount() {
+  return Object.entries(data).filter(([k]) => k !== 'Spisser').reduce((s, [, arr]) => s + arr.length, 0);
+}
+
+function spissCount() {
+  return (data['Spisser'] || []).length;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+const COLOR_CACHE_KEY = STORAGE_KEY + '_colors';
+let colorCache = JSON.parse(localStorage.getItem(COLOR_CACHE_KEY) || '{}');
+
+function saveColorCache() {
+  localStorage.setItem(COLOR_CACHE_KEY, JSON.stringify(colorCache));
+}
+
+const COLOR_MAP = [
+  ['mørk brun',   '#4a2510'], ['mork brun',    '#4a2510'],
+  ['mørk grønn',  '#1a4d28'], ['mork gron',    '#1a4d28'], ['dark green',  '#1a4d28'],
+  ['lys grønn',   '#72c485'], ['lys gron',     '#72c485'], ['light green', '#72c485'], ['lysgrønn', '#72c485'],
+  ['lys grå',     '#b4c0bc'], ['lys gra',      '#b4c0bc'], ['light grey',  '#b4c0bc'], ['light gray','#b4c0bc'],
+  ['mørk grå',    '#4a5450'], ['dark grey',    '#4a5450'],
+  ['grønn',       '#3a8050'], ['gron',         '#3a8050'], ['green',       '#3a8050'],
+  ['grå',         '#7a8c84'], ['gra',          '#7a8c84'], ['grey',        '#7a8c84'], ['gray',      '#7a8c84'],
+  ['sort',        '#111111'], ['svart',        '#111111'], ['black',       '#111111'],
+  ['mørk brun',   '#4a2510'], ['brun',         '#8b4e20'], ['brown',       '#8b4e20'],
+  ['gul',         '#d4a418'], ['yellow',       '#d4a418'],
+  ['hvit',        '#e8e8e4'], ['white',        '#e8e8e4'],
+  ['opac',        '#f0ecd4'], ['opec',         '#f0ecd4'], ['opaque',      '#f0ecd4'], ['klar',      '#f0ecd4'],
+  ['rød',         '#c0392b'], ['rod',          '#c0392b'], ['red',         '#c0392b'],
+  ['blå',         '#2a6aad'], ['bla',          '#2a6aad'], ['blue',        '#2a6aad'],
+  ['lys blå',     '#6aaed4'], ['lyseblå',      '#6aaed4'], ['light blue',  '#6aaed4'],
+  ['mørk blå',    '#1a3a6a'], ['mørkeblå',     '#1a3a6a'], ['dark blue',   '#1a3a6a'],
+  ['turkis',      '#2ab0a0'], ['turquoise',    '#2ab0a0'], ['teal',        '#1a8080'],
+  ['oransje',     '#e07820'], ['orange',       '#e07820'],
+  ['rosa',        '#d4789a'], ['pink',         '#d4789a'],
+  ['lilla',       '#8a4ab0'], ['purple',       '#8a4ab0'], ['fiolett',     '#8a4ab0'],
+  ['gull',        '#c8960a'], ['gold',         '#c8960a'],
+  ['sølv',        '#a8b4b0'], ['silver',       '#a8b4b0'],
+  ['krem',        '#f0e8c8'], ['cream',        '#f0e8c8'], ['beige',       '#d8c89a'],
+  ['neon gul',    '#d4e820'], ['neon grønn',   '#40e060'], ['neon',        '#40e060'],
+  ['chartreuse',  '#a0c020'], ['lime',         '#70c020'],
+  ['kobolt',      '#1a50c0'], ['cobalt',       '#1a50c0'],
+  ['bordeaux',    '#6a1a28'], ['vinrød',       '#6a1a28'], ['burgunder',   '#6a1a28'],
+  ['laks',        '#e08060'], ['salmon',       '#e08060'],
+  ['terrakotta',  '#b85030'], ['rust',         '#b84020'],
+  ['hvitgrå',     '#d0d4d0'], ['lysegul',      '#e8d060'],
+];
+
+function getColor(s) {
+  const f = s.toLowerCase().trim();
+  for (const [name, hex] of COLOR_MAP) {
+    if (f === name || f.includes(name)) return hex;
+  }
+  return null;
+}
+
+function resolveColors(farge) {
+  if (colorCache[farge]) return colorCache[farge];
+  const parts = farge.split('/').map(p => p.trim()).filter(Boolean);
+  return parts.map(p => getColor(p) || '#cccccc');
+}
+
+function dot(hex) {
+  const isLight = ['#e8e8e4','#f0ecd4','#f0e8c8','#d8c89a','#b4c0bc'].includes(hex);
+  const border = isLight ? '1.5px solid #b0a888' : '1.5px solid rgba(0,0,0,0.25)';
+  return `<span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:${hex};border:${border};vertical-align:middle;flex-shrink:0"></span>`;
+}
+
+function colorDot(farge) {
+  if (!farge) return '';
+  const hexes = resolveColors(farge);
+  const dots = hexes.map(h => dot(h)).join('');
+  return `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px;vertical-align:middle">${dots}</span>`;
+}
+
+function updateColorPreview() {
+  const farge = document.getElementById('f-farge').value.trim();
+  const preview = document.getElementById('color-preview');
+  if (!preview) return;
+  if (!farge) { preview.innerHTML = ''; return; }
+  const hexes = resolveColors(farge);
+  const unknown = farge.split('/').some(p => getColor(p.trim()) === null);
+  preview.innerHTML = hexes.map((h, i) => {
+    const part = farge.split('/')[i]?.trim() || '';
+    return `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)">
+      <input type="color" value="${h}" onchange="overrideColor('${farge}',${i},this.value)"
+        style="width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.2);cursor:pointer;padding:0;background:none">
+      ${part}
+    </span>`;
+  }).join('');
+  if (unknown) {
+    preview.innerHTML += `<span style="font-size:11px;color:var(--text-muted);margin-left:4px">· ukjent farge — juster fargevelger</span>`;
+  }
+}
+
+function overrideColor(farge, index, hex) {
+  const existing = colorCache[farge] ? [...colorCache[farge]] : resolveColors(farge);
+  existing[index] = hex;
+  colorCache[farge] = existing;
+  saveColorCache();
+}
+
+function renderRodSection() {
+  const rods = getRods(activeTab);
+  const rows = rods.length === 0
+    ? `<div class="rod-empty">Ingen anbefalt stang lagt til ennå</div>`
+    : `<div class="rod-row" style="background:#f8faf8;border-bottom:1px solid var(--border)">
+         <span class="rod-label">Navn</span>
+         <span class="rod-label">Lengde</span>
+         <span class="rod-label">Anbefalt vekt (gram)</span>
+         <span></span>
+       </div>
+       ${rods.map(r => `
+         <div class="rod-row">
+           <span>${escHtml(r.navn)}</span>
+           <span>${escHtml(r.lengde)}</span>
+           <span>${escHtml(r.vekt)}</span>
+           <span style="text-align:center">
+             <button class="btn-danger" title="Slett" onclick="deleteRod(${r.id})">×</button>
+           </span>
+         </div>`).join('')}`;
+  return `
+    <div class="rod-section">
+      <div class="rod-section-header">
+        <span class="rod-section-title">Anbefalt stang</span>
+        <button class="btn-add-rod" onclick="openRodModal()">＋ Legg til stang</button>
+      </div>
+      ${rows}
+    </div>`;
+}
+
+function openRodModal() {
+  document.getElementById('r-navn').value = '';
+  document.getElementById('r-lengde').value = '';
+  document.getElementById('r-vekt').value = '';
+  document.getElementById('rodModalOverlay').classList.add('open');
+  document.getElementById('r-navn').focus();
+}
+
+function closeRodModal() {
+  document.getElementById('rodModalOverlay').classList.remove('open');
+}
+
+function saveRod() {
+  const navn = document.getElementById('r-navn').value.trim();
+  if (!navn) { alert('Navn er påkrevd'); return; }
+  if (!rodData[activeTab]) rodData[activeTab] = [];
+  rodData[activeTab].push({
+    id: nextRodId++,
+    navn,
+    lengde: document.getElementById('r-lengde').value.trim(),
+    vekt: document.getElementById('r-vekt').value.trim()
+  });
+  saveRods();
+  closeRodModal();
+  showToast('✓ Stang lagt til');
+  renderMain();
+}
+
+function deleteRod(id) {
+  if (!confirm('Slette denne stangen?')) return;
+  if (rodData[activeTab]) {
+    rodData[activeTab] = rodData[activeTab].filter(r => r.id !== id);
+    saveRods();
+    renderMain();
+    showToast('🗑 Stang slettet');
+  }
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('tabsWrapper');
+  wrap.innerHTML = Object.keys(data).map(tab => `
+    <button class="tab ${tab === activeTab ? 'active' : ''}" onclick="switchTab('${tab}')">
+      ${tab} <span class="count-badge">${data[tab].length}</span>
+    </button>
+  `).join('');
+}
+
+function renderMain() {
+  const rows = data[activeTab] || [];
+  const total = rows.length;
+  const isSpisser = activeTab === 'Spisser';
+  const enhet = isSpisser ? 'spisser' : 'liner';
+  const doc = document.getElementById('mainContent');
+
+  doc.innerHTML = `
+    <div class="stats-bar">
+      <div class="stat-chip"><strong>${total}</strong> ${enhet} i denne kategorien</div>
+      <div class="stat-chip"><strong>${totalCount()}</strong> liner totalt</div>
+      <div class="stat-chip"><strong>${spissCount()}</strong> spisser totalt</div>
+    </div>
+    ${!isSpisser ? renderRodSection() : ''}
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="section-title">${activeTab}</span>
+      </div>
+      <button class="btn btn-add" onclick="openAddModal()">＋ Legg til</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-navn">Navn</th>
+            <th class="col-klasse">Klasse</th>
+            <th class="col-lengde">Lengde (m)</th>
+            <th class="col-gram">Gram</th>
+            <th class="col-grain">Grain/Fot</th>
+            <th class="col-densitet">Densitet</th>
+            <th class="col-farge">Farge</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.length === 0
+            ? `<tr><td colspan="8"><div class="empty-state">Ingen ${enhet} lagt til ennå</div></td></tr>`
+            : rows.map(r => `
+              <tr>
+                <td>${escHtml(r.navn)}</td>
+                <td>${escHtml(r.klasse)}</td>
+                <td>${r.lengde !== '' && r.lengde !== null && r.lengde !== undefined ? r.lengde : ''}</td>
+                <td>${r.gram !== '' ? r.gram : ''}</td>
+                <td>${escHtml(String(r.grain||''))}</td>
+                <td>${escHtml(r.densitet)}</td>
+                <td>
+                  <div style="display:flex;align-items:center">
+                    ${colorDot(r.farge)}
+                    <span>${escHtml(r.farge)}</span>
+                  </div>
+                </td>
+                <td class="col-actions">
+                  <button class="btn-danger" title="Slett" onclick="deleteRow(${r.id})">×</button>
+                </td>
+              </tr>
+            `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  searchQuery = '';
+  renderTabs();
+  renderMain();
+}
+
+
+function deleteRow(id) {
+  if (!confirm('Slette denne lineren?')) return;
+  for (const tab of Object.keys(data)) {
+    const idx = data[tab].findIndex(r => r.id === id);
+    if (idx !== -1) {
+      data[tab].splice(idx, 1);
+      save();
+      showToast('🗑 Liner slettet');
+      renderTabs();
+      renderMain();
+      return;
+    }
+  }
+}
+
+function openAddModal() {
+  ['navn','klasse','lengde','gram','grain','densitet','farge'].forEach(f => {
+    document.getElementById('f-' + f).value = '';
+  });
+  document.getElementById('modalTitle').textContent = 'Legg til ny liner — ' + activeTab;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('f-navn').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveRow() {
+  const navn = document.getElementById('f-navn').value.trim();
+  if (!navn) { alert('Navn er påkrevd'); return; }
+  const farge = document.getElementById('f-farge').value.trim();
+  const row = {
+    id: nextId++,
+    navn,
+    klasse: document.getElementById('f-klasse').value.trim(),
+    lengde: document.getElementById('f-lengde').value || '',
+    gram: document.getElementById('f-gram').value || '',
+    grain: document.getElementById('f-grain').value.trim(),
+    densitet: document.getElementById('f-densitet').value.trim(),
+    farge
+  };
+  if (!data[activeTab]) data[activeTab] = [];
+  data[activeTab].push(row);
+  save();
+  closeModal();
+  showToast('✓ Ny liner lagt til');
+  renderTabs();
+  renderMain();
+}
+
+function exportCSV() {
+  const rows = data[activeTab];
+  const headers = ['Navn','Klasse','Lengde mtr','Gram','Grain','Densitet','Farge'];
+  const lines = [headers.join(';')];
+  rows.forEach(r => {
+    lines.push([r.navn,r.klasse,r.lengde,r.gram,r.grain,r.densitet,r.farge].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Flueliner_2026_${activeTab.replace(/[^a-zA-Z0-9]/g,'_')}.csv`;
+  a.click();
+  showToast('📄 CSV eksportert');
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.getElementById('rodModalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeRodModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeRodModal(); }
+});
+
+renderTabs();
+renderMain();
+</script>
+</body>
+</html>
